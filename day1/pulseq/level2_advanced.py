@@ -101,6 +101,8 @@ def main(
         slew_unit='T/m/s',
         rf_ringdown_time=100e-6,
         rf_dead_time=100e-6,
+        grad_raster_time=10e-6,
+        adc_raster_time=100e-9,
     )
     seq = pp.Sequence(system)
     rast = system.grad_raster_time          # 10 us
@@ -185,9 +187,55 @@ def main(
     # ║                   -> RF shapes with peak B1, excitation vs. refocusing profile, spin-echo profile
     # ║  PROVIDE rfexc, gz_ex, gzr_ex, rfref, gz_ref
     # ╚═════════════════════════════════════════════════════════════════════════════════════
-    TODO('2')
+    rf_ex_duration = 1e-3
+    rf_ref_duration = 2e-3
+
+    rfexc, gz_ex, gzr_ex = pp.make_sinc_pulse(
+        flip_angle=np.pi/2,
+        system=system,
+        duration=rf_ex_duration,
+        slice_thickness=slice_thickness,
+        apodization=0.5,
+        time_bw_product=4,
+        phase_offset=0,
+        delay=system.rf_dead_time,
+        use='excitation', 
+        return_gz=True)
+
+    rf1, gz1, _ = pp.make_sinc_pulse(
+        flip_angle=np.pi,
+        system=system,
+        duration=rf_ref_duration,
+        slice_thickness=slice_thickness,
+        apodization=0.5,
+        time_bw_product=4,
+        phase_offset=np.pi/2,
+        delay=system.rf_dead_time,
+        use='refocusing', 
+        return_gz=True)
+
+    rf2, gz2, _ = sigpy_n_seq(
+        flip_angle=np.pi,
+        system=system,
+        duration=rf_ref_duration,
+        slice_thickness=slice_thickness,
+        time_bw_product=4,
+        phase_offset=np.pi/2,
+        delay=system.rf_dead_time,
+        use='refocusing', 
+        return_gz=True, 
+        pulse_cfg=pp.SigpyPulseOpts(pulse_type='slr', ptype='se'), 
+        plot=False)
 
 
+    gzScale = 0.5
+    gz1 = pp.scale_grad(gz1, gzScale)
+    gz2 = pp.scale_grad(gz2, gzScale)
+
+    compare_ref_profiles((rfexc, gz_ex, gzr_ex), [(rf1, gz1, 'sinc 180°'), (rf2, gz2, 'SLR 180°')], system=system, slice_thickness=slice_thickness)
+
+    # Winner
+    rfref, gz_ref = rf2, gz2
     # ======================================================================================
     # STEP 3: EPI readout (bipolar, continuous, ramp sampling)               (milestone 1)
     # ======================================================================================
@@ -315,8 +363,66 @@ def main(
     # ║          line), adc, byUp, byDown, byDownUp
     # ╚═════════════════════════════════════════════════════════════════════════════════════
     fovX, fovY = (fov, fov) if np.isscalar(fov) else fov
-    TODO('3')
+    
+    # k-space step size
+    delta_k_x = 1/fovX   
+    delta_k_y = -1/fovY   # negative blip area
 
+    # k-space extent in x
+    kx_area = n_x * delta_k_x
+
+    # ADC properties
+    adc_bandwidth = 1920 * n_x
+    adc_dwell = 1 / adc_bandwidth
+    adc_duration = n_x * adc_dwell
+    adc_duration = np.round(adc_duration / rast) * rast
+
+    # PE gradient duration
+    temp_pe_y = pp.make_trapezoid(
+        channel='y', 
+        area=delta_k_y, 
+        system=system
+        )
+    temp_pe_y_dur = pp.calc_duration(temp_pe_y)
+    pe_y_dur = np.ceil(temp_pe_y_dur / rast / 2) * rast * 2
+    pe_y = pp.make_trapezoid(
+        channel='y', 
+        area=delta_k_y, 
+        duration=pe_y_dur,
+        system=system
+        )
+    print(f'blip duration: {pe_y_dur * 1e6:.0f} us')
+    
+
+    # RO gradient properties
+    ro_flat_time = np.round(adc_duration * (1 - ramp_sampling / 100) / rast) * rast   # flat top on the gradient raster
+    sRamp = (adc_duration - ro_flat_time) / 2
+    ro_amplitude = (kx_area + system.max_slew * sRamp**2) / adc_duration
+    ro_rise_time = max(np.ceil(ro_amplitude / system.max_slew / rast), np.ceil((sRamp + pe_y_dur / 2) / rast - 1e-9)) * rast
+    ro_amp = kx_area / (adc_duration - sRamp**2 / ro_rise_time)
+
+    # Create RO gradient
+    ro = pp.make_trapezoid(channel='x', amplitude=ro_amp, rise_time=ro_rise_time, flat_time=ro_flat_time, system=system)
+    ro_neg = pp.scale_grad(ro, -1)
+    ro_duration = pp.calc_duration(ro)
+
+    # ADC properties on 100 us grid
+    adc_samples = int(np.ceil(adc_duration / (delta_k_x / ro.amplitude) / 4)) * 4
+    adc_dwell = np.floor(adc_duration / adc_samples * 1e7) * 1e-7
+
+    # Create ADC
+    adc = pp.make_adc(num_samples=adc_samples, dwell=adc_dwell, system=system)
+
+    # Calculate ADC delay
+    adc.delay = ro.rise_time + ro.flat_time / 2 - adc_dwell * adc_samples / 2
+    adc.delay = round(adc.delay * 1e6) * 1e-6
+    onRamp = max(0, adc_samples * adc_dwell - ro.flat_time) / (adc_samples * adc_dwell)
+    print(f'ADC: {adc_samples} samples, dwell {adc_dwell * 1e6:.2f} us, {onRamp * 100:.0f} % on ramps')
+    
+    # Split PE gradient
+    byParts = pp.split_gradient_at(grad=pe_y, time_point=pe_y_dur / 2, system=system)
+    byUp, byDown, _ = pp.align(right=byParts[0], left=[byParts[1], ro])
+    byDownUp = pp.add_gradients((byDown, byUp), system=system)
 
     # ======================================================================================
     # STEP 4: phase encoding / partial Fourier                               (milestone 1)
@@ -378,7 +484,23 @@ def main(
     # ║  USEFUL  pp.make_trapezoid(channel, area=) (shortest),  pp.align(right=...),  pp.calc_duration
     # ║  PROVIDE nYmeas (lines per shot), nYpre (lines before ky = 0), prePhasers (list of gradients, one block)
     # ╚═════════════════════════════════════════════════════════════════════════════════════
-    TODO('4')
+    # Calculate PE lines for partial Fourier
+    n_pe = int(round(part_fourier * n_y))
+    n_pe_post = n_y // 2 + 1
+    n_pe_pre = n_pe - n_pe_post
+    if n_pe_pre < 0:
+        raise ValueError(f'part_fourier = {part_fourier} too small, minimum is {n_pe_post / n_y:.3f}')
+    print(f'PE lines: {n_pe} of {n_y} (partial Fourier {part_fourier}), {n_pe_pre} before k-space center')
+
+    # Create prewinder gradients
+    ro_prew = pp.make_trapezoid(channel='x', area=-ro.area / 2, system=system)
+    pe_prew = pp.make_trapezoid(channel='y', area=-n_pe_pre * delta_k_y, system=system)
+    ro_prew, pe_prew = pp.align(right=ro_prew, left=pe_prew)
+
+    # Extent shorter gradient to reduce PNS
+    pe_prew = pp.make_trapezoid(channel='y', area=pe_prew.area, duration=pp.calc_duration(ro_prew, pe_prew), system=system)
+
+    pre_phasers = [g for g in (ro_prew, pe_prew) if g is not None]
 
 
     # ======================================================================================
@@ -424,7 +546,10 @@ def main(
     nNav = n_nav
     dNav = 0
     if nNav > 0:
-        TODO('5')
+        nav_pre = pp.make_trapezoid(channel='x', area=-ro.area / 2, system=system)
+        kx_nav_end = -ro.area / 2 + (nNav % 2) * ro.area  
+        nav_rew = pp.make_trapezoid(channel='x', area=-kx_nav_end, system=system)
+        nav_dur = pp.calc_duration(nav_pre) + nNav * ro_duration + pp.calc_duration(nav_rew)
 
 
     # ======================================================================================
@@ -468,7 +593,11 @@ def main(
     # ║  USEFUL  pp.make_trapezoid(channel, area=)
     # ║  PROVIDE cr
     # ╚═════════════════════════════════════════════════════════════════════════════════════
-    TODO('6')
+    crusher_factor = 0.5
+    crusher_area = crusher_factor * gz_ref.area
+    cr = pp.make_trapezoid(channel='z', area=crusher_area, system=system)
+    print(f'crusher: area {crusher_area:.0f} 1/m, {cr.amplitude / system.gamma * 1e3:.1f} mT/m, '
+      f'rise {cr.rise_time * 1e6:.0f} us, flat {cr.flat_time * 1e6:.0f} us')
 
 
     # ======================================================================================
@@ -488,7 +617,11 @@ def main(
     # ╚═════════════════════════════════════════════════════════════════════════════════════
     slicePos, sliceOrder = np.zeros(1), [0]              # milestones 1-3: one slice at the isocenter
     if n_slices > 1:
-        TODO('7')
+        sliceDist = slice_gap_factor * slice_thickness
+        iCenter = n_slices // 2
+        slicePos = (np.arange(n_slices) - iCenter) * sliceDist                 # spatial order, bottom -> top
+        sliceOrder = list(range(0, n_slices, 2)) + list(range(1, n_slices, 2))
+        print(f'slices: {n_slices}, positions {np.round(slicePos * 1e3, 2)} mm, acquisition order {sliceOrder}')
 
 
     # ======================================================================================
@@ -529,7 +662,24 @@ def main(
     # ║          tExcRefMin (90° center -> 180° center), tRefEchoMin (180° center -> echo), both without
     # ║          diffusion and delays
     # ╚═════════════════════════════════════════════════════════════════════════════════════
-    TODO('8')
+    # block durations
+    dExc = pp.calc_duration(rfexc, gz_ex)
+    dGzr = pp.calc_duration(gzr_ex)
+    dCr = pp.calc_duration(cr)
+    dRef = pp.calc_duration(rfref, gz_ref)
+    dPre = pp.calc_duration(*pre_phasers)
+
+    # RF centers within their blocks: rf.delay (dead time / gradient ramp before the pulse)
+    # + center of the pulse shape (pp.calc_rf_center, the peak of the pulse)
+    tExc = rfexc.delay + pp.calc_rf_center(rfexc)[0]
+    tRef = rfref.delay + pp.calc_rf_center(rfref)[0]
+
+    tExcRefMin = (dExc - tExc) + dGzr + dNav + dCr + tRef
+    tRefEchoMin = (dRef - tRef) + dCr + dPre + (n_pe_pre + 0.5) * ro_duration
+    teMin = 2 * max(tExcRefMin, tRefEchoMin)
+    print(f'TE min (without diffusion): {teMin * 1e3:.2f} ms')
+    if te < teMin:
+        raise ValueError(f'TE = {te * 1e3:.1f} ms is too short, minimum is {teMin * 1e3:.2f} ms')
 
 
     # ======================================================================================
@@ -575,11 +725,72 @@ def main(
     # ║  PROVIDE diffGrads (list of gradients for ONE block, empty for b = 0), dDiff (duration, 0 for b = 0),
     # ║          diffDir (unit vector, used in STEP 12)
     # ╚═════════════════════════════════════════════════════════════════════════════════════
-    diffGrads, dDiff, diffDir = [], 0, np.array([1.0, 0.0, 0.0])     # milestone 1: no diffusion
+    diffDir = {'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}.get(diff_axis, diff_axis)
+    diffDir = np.asarray(diffDir, dtype=float)
+    diffDir = diffDir / np.linalg.norm(diffDir)
+
+    # Strongest gradient along diffDir without exceeding max_grad on any axis: the largest component
+    # limits it. Example (1, 1, 0)/sqrt(2): each axis at max_grad -> total amplitude sqrt(2) * max_grad.
+    # Ramps at max slew rate, rounded up to the gradient raster.
+    gDiffMax = system.max_grad / np.max(np.abs(diffDir))
+    riseDiff = np.ceil(gDiffMax / system.max_slew / rast) * rast
+
+    # Timing: the 1st diffusion gradient starts right after the navigators, the 2nd right after the
+    # 2nd crusher. Both must have the same duration, so the shorter of the two free intervals limits them:
+    #     gap1 = TE/2 - tExcRefMin     free time before the 180°
+    #     gap2 = TE/2 - tRefEchoMin    free time after the 180°
+    #     Delta (onset to onset) = gap1 + cr + ref + cr       (diffusion 1 + delayTE1 fill exactly gap1)
+    #
+    #       |exc|gzr|nav|<-------- gap1 -------->|cr| ref |cr|<-------- gap2 -------->|pre| lines ...
+    #                   | diff 1     | delayTE1  |          | diff 2     | delayTE2  |
+    #                   |<- dDiff -->|                      |<- dDiff -->|
+    #                   |<------------------ Delta -------->|
+    #
+    #       gap1 = TE/2 - tExcRefMin,   gap2 = TE/2 - tRefEchoMin,   dDiff = min(gap1, gap2) (on the raster)
+    #       the longer gap gets the bigger delay; in the picture gap1 = gap2, so delayTE1 = delayTE2
+    def diffTiming(teX):
+        gap1 = teX / 2 - tExcRefMin
+        gap2 = teX / 2 - tRefEchoMin
+        dDiff = np.floor(min(gap1, gap2) / rast) * rast
+        flatDiff = dDiff - 2 * riseDiff
+        bigDelta = gap1 + 2 * dCr + dRef
+        return dDiff, flatDiff, bigDelta
+
+    def bValue(g, rise, flat, bigDelta):
+        # Stejskal-Tanner for a trapezoid pair, g in Hz/m -> b in s/mm^2
+        smallDelta = rise + flat
+        b = (2 * np.pi * g) ** 2 * (smallDelta**2 * (bigDelta - smallDelta / 3) + rise**3 / 30 - smallDelta * rise**2 / 6)
+        return b * 1e-6
+
+    # Approach: use the longest possible gradients at full amplitude -> bMax. If bMax >= b_value, keep
+    # the timing and lower the amplitude: b ~ G^2  ->  G = gDiffMax * sqrt(b_value / bMax).
+    # If bMax < b_value, TE is too short: search the minimal TE (0.1 ms steps) and report it.
+    diffGrads = []
+    dDiff = 0
     if b_value > 0:
-        TODO('9')
-
-
+        dDiff, flatDiff, bigDelta = diffTiming(te)
+        bMax = bValue(gDiffMax, riseDiff, flatDiff, bigDelta) if flatDiff >= 0 else 0
+        if bMax < b_value:
+            teNeed = te
+            while True:
+                teNeed += 1e-4
+                _, fD, bD = diffTiming(teNeed)
+                if fD >= 0 and bValue(gDiffMax, riseDiff, fD, bD) >= b_value:
+                    break
+            raise ValueError(
+                f'b = {b_value} s/mm^2 not reachable at TE = {te * 1e3:.1f} ms '
+                f'(max {bMax:.0f} s/mm^2), minimum TE is {teNeed * 1e3:.1f} ms'
+            )
+        gDiff = gDiffMax * np.sqrt(b_value / bMax)
+        # one trapezoid per axis (component of diffDir), all with the same timing -> one block
+        for ch, n in zip('xyz', diffDir):
+            if abs(n) > 1e-6:
+                diffGrads.append(
+                    pp.make_trapezoid(channel=ch, amplitude=gDiff * n, rise_time=riseDiff, flat_time=flatDiff, system=system)
+                )
+        print(f'diffusion: b = {b_value} s/mm^2, dir = {np.round(diffDir, 3)}, '
+            f'G = {gDiff / system.gamma * 1e3:.1f} mT/m, delta = {(riseDiff + flatDiff) * 1e3:.2f} ms, '
+            f'Delta = {bigDelta * 1e3:.2f} ms')
     # ======================================================================================
     # STEP 10: fill delays (TE and TR)                                       (milestone 1)
     # ======================================================================================
@@ -593,7 +804,15 @@ def main(
     # ║  SPEC    delays on the gradient raster, clear error if TR is too short for n_slices
     # ║  PROVIDE delayTE1, delayTE2, dSlice (active duration of one slice, used for the plot), delayTR
     # ╚═════════════════════════════════════════════════════════════════════════════════════
-    TODO('10')
+    delayTE1 = np.round((te / 2 - tExcRefMin - dDiff) / rast) * rast
+    delayTE2 = np.round((te / 2 - tRefEchoMin - dDiff) / rast) * rast
+    
+    dSlice = dExc + dGzr + dNav + 2 * dDiff + delayTE1 + 2 * dCr + dRef + delayTE2 + dPre + n_pe * ro_duration
+    if tr < n_slices * dSlice:
+        raise ValueError(f'TR = {tr * 1e3:.1f} ms is too short for {n_slices} slices, '
+                        f'minimum is {n_slices * dSlice * 1e3:.2f} ms')
+    delayTR = np.round((tr / n_slices - dSlice) / rast) * rast
+    print(f'per slice: {dSlice * 1e3:.2f} ms (+ {delayTR * 1e3:.2f} ms delay), TR {tr * 1e3:.0f} ms')
 
 
     # ======================================================================================
@@ -643,9 +862,89 @@ def main(
     # ║  USEFUL  seq.add_block(...),  pp.make_delay(d),  pp.make_label(label='SLC', type='SET', value=...),
     # ║          rf.freq_offset, rf.phase_offset, pp.calc_rf_center(rf)[0]
     # ╚═════════════════════════════════════════════════════════════════════════════════════
-    TODO('11')
+    seq = pp.Sequence(system)      
 
+    # 90° and 180° have different slice-select gradients -> different frequency offsets.
+    phaseExc0 = rfexc.phase_offset
+    phaseRef0 = rfref.phase_offset
+    tCenterExc = pp.calc_rf_center(rfexc)[0]        # pulse center, measured from the start of the RF shape
+    tCenterRef = pp.calc_rf_center(rfref)[0]
 
+    # Blocks of one slice (one line = one seq.add_block call):
+    #
+    #   rfexc+gz_ex | gzr_ex | navPre | ro+adc | roNeg+adc | ro+adc | navRew | diff 1 | delayTE1 | cr | rfref+gz_ref | cr
+    #   | diff 2 | delayTE2 | roPre+byPre | ro+byUp+adc | roNeg+byDownUp+adc | ro+byDownUp+adc | ... | ..+byDown+adc | delayTR
+    #
+    #   milestone 1 (no navigators, no diffusion): leave out navPre ... navRew and diff 1/2
+    for iRep in range(n_reps):
+        for iSlice in sliceOrder:
+            # --- slice position: frequency offset + phase correction ---
+            rfexc.freq_offset = gz_ex.amplitude * slicePos[iSlice]
+            rfexc.phase_offset = phaseExc0 - 2 * np.pi * rfexc.freq_offset * tCenterExc
+            rfref.freq_offset = gz_ref.amplitude * slicePos[iSlice]
+            rfref.phase_offset = phaseRef0 - 2 * np.pi * rfref.freq_offset * tCenterRef
+
+            # --- excitation + slice rephaser ---
+            seq.add_block(rfexc, gz_ex)
+            seq.add_block(gzr_ex)
+
+            # Labels are stored with a block and tell the recon what an ADC is:
+            #   SLC = spatial slice index, REP = repetition, NAV = navigator line (True) or image line (False).
+            # SET labels keep their value until they are set again, so they are only needed once per slice:
+            # on the 1st ADC block of the slice (1st navigator, or 1st EPI line if there are no navigators).
+            sliceLabels = [pp.make_label(label='SLC', type='SET', value=iSlice),
+                        pp.make_label(label='REP', type='SET', value=iRep)]
+
+            # --- navigators (ky = 0, label NAV), then rewind kx ---
+            if nNav > 0:
+                seq.add_block(nav_pre)
+                for iNav in range(nNav):
+                    roNav = ro if iNav % 2 == 0 else ro_neg
+                    if iNav == 0:
+                        seq.add_block(roNav, adc, *sliceLabels, pp.make_label(label='NAV', type='SET', value=True))
+                        sliceLabels = []          # already set
+                    else:
+                        seq.add_block(roNav, adc)
+                seq.add_block(nav_rew)
+
+            # --- 1st diffusion gradient ---
+            if diffGrads:
+                seq.add_block(*diffGrads)
+            if delayTE1 > 0:
+                seq.add_block(pp.make_delay(delayTE1))
+
+            # --- refocusing with crushers ---
+            seq.add_block(cr)
+            seq.add_block(rfref, gz_ref)
+            seq.add_block(cr)
+
+            # --- 2nd diffusion gradient (same sign: the 180° inverts the phase) ---
+            if diffGrads:
+                seq.add_block(*diffGrads)
+            if delayTE2 > 0:
+                seq.add_block(pp.make_delay(delayTE2))
+
+            # --- EPI echo train ---
+            # one block per line: RO (alternating polarity) + blip halves + ADC
+            #
+            #       line      0          1            2         ...      nYmeas-1
+            #       RO        ro         roNeg        ro                 ro / roNeg
+            #       blip      byUp       byDownUp     byDownUp           byDown
+            #                 (no blip before the 1st line, no blip after the last one)
+            seq.add_block(*pre_phasers)
+            for iLine in range(n_pe):
+                roLine = ro if iLine % 2 == 0 else ro_neg
+                if iLine == 0:
+                    # first line: only half blip at the end, navigator flag off
+                    seq.add_block(roLine, byUp, adc, *sliceLabels, pp.make_label(label='NAV', type='SET', value=False))
+                elif iLine == n_pe - 1:
+                    seq.add_block(roLine, byDown, adc)    # last line: only half blip at the start
+                else:
+                    seq.add_block(roLine, byDownUp, adc)
+
+            # --- fill up to TR / n_slices ---
+            if delayTR > 0:
+                seq.add_block(pp.make_delay(delayTR))
     # ======================================================================================
     # STEP 12: checks, plots, definitions, export
     # ======================================================================================
@@ -703,10 +1002,10 @@ def main(
     seq.set_definition(key='TR', value=tr)
     # EPI readout
     seq.set_definition(key='PartialFourier', value=part_fourier)
-    seq.set_definition(key='NyMeasured', value=nYmeas)                  # imaging lines per shot
-    seq.set_definition(key='NyBeforeCenter', value=nYpre)               # lines before ky = 0
+    seq.set_definition(key='NyMeasured', value=n_pe)                  # imaging lines per shot
+    seq.set_definition(key='NyBeforeCenter', value=n_pe_pre)               # lines before ky = 0
     seq.set_definition(key='RampSampling', value=ramp_sampling)         # [%] of the ADC window on the RO ramps
-    seq.set_definition(key='ROduration', value=roDur)
+    seq.set_definition(key='ROduration', value=ro_duration)
     seq.set_definition(key='NavigatorLines', value=nNav)                # ky = 0 lines after the excitation, label NAV
     # diffusion
     seq.set_definition(key='BValue', value=b_value)                     # [s/mm^2]
@@ -748,7 +1047,7 @@ MILESTONE = 1
 # ==========================================================================================
 # Simulation (MRzero): after the check, simulate the isocenter k-space and reconstruct the image
 # ==========================================================================================
-SIMULATE = False             # True: simulate + reconstruct (a few seconds)
+SIMULATE = True             # True: simulate + reconstruct (a few seconds)
 GRADIENT_DELAY = 0.0         # in SECONDS: e.g. 3e-6 = a 3 us gradient delay -> N/2 ghost (navigators fix it)
 B0_SCALE = 1.0               # off-resonance of the phantom: 0 = none, 1 = realistic, 3 = strong -> EPI distortions
 

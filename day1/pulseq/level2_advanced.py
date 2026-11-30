@@ -1047,9 +1047,10 @@ MILESTONES = {
     2: dict(b_values=[500], n_nav=0, n_slices=1),     # + diffusion weighting
     3: dict(b_values=[500], n_nav=3, n_slices=1),     # + navigator echoes
     4: dict(b_values=[500], n_nav=3, n_slices=5),     # + multi-slice
-    5: dict(b_values=[0, 300, 600], n_nav=3, n_slices=5),     # + multi-slice
+    5: dict(b_values=[0, 300, 600], n_nav=3, n_slices=5),     # + multi-b value
+    6: dict(te = 56e-3, b_values=[0, 0, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000], n_nav=3, n_slices=5),
 }
-MILESTONE = 5
+MILESTONE = 6
 
 # ==========================================================================================
 # CHALLENGES (milestone 4 passes? check_seq.py must still pass afterwards)

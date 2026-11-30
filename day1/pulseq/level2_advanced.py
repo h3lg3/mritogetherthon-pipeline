@@ -70,7 +70,7 @@ def main(
     te: float = 47e-3,                                   # [s]
     tr: float = 8.0,                                     # [s], for all slices together
     n_reps: int = 1,
-    b_value: float = 500,                                # [s/mm^2], 0 = no diffusion weighting
+    b_values: list = [500],                                # [s/mm^2], 0 = no diffusion weighting
     diff_axis: str | tuple[float, float, float] = 'x',   # 'x', 'y', 'z' or a vector, e.g. (1, 1, 0)
     # ---- EPI readout ----
     ramp_sampling: float = 30,                           # [%] of the ADC window on the RO ramps, 0 = flat top only
@@ -767,30 +767,44 @@ def main(
     # If bMax < b_value, TE is too short: search the minimal TE (0.1 ms steps) and report it.
     diffGrads = []
     dDiff = 0
-    if b_value > 0:
+
+    # sort list of b_values and take maximum
+    b_values_sorted = sorted(np.atleast_1d(b_values).tolist())   # works for a single number or a list
+    b_value_max = max(b_values_sorted)
+
+    # Calculate diffusion gradient for max b-value
+    if b_value_max > 0:
         dDiff, flatDiff, bigDelta = diffTiming(te)
         bMax = bValue(gDiffMax, riseDiff, flatDiff, bigDelta) if flatDiff >= 0 else 0
-        if bMax < b_value:
+        if bMax < b_value_max:
             teNeed = te
             while True:
                 teNeed += 1e-4
                 _, fD, bD = diffTiming(teNeed)
-                if fD >= 0 and bValue(gDiffMax, riseDiff, fD, bD) >= b_value:
+                if fD >= 0 and bValue(gDiffMax, riseDiff, fD, bD) >= b_value_max:
                     break
             raise ValueError(
-                f'b = {b_value} s/mm^2 not reachable at TE = {te * 1e3:.1f} ms '
+                f'b = {b_value_max} s/mm^2 not reachable at TE = {te * 1e3:.1f} ms '
                 f'(max {bMax:.0f} s/mm^2), minimum TE is {teNeed * 1e3:.1f} ms'
             )
-        gDiff = gDiffMax * np.sqrt(b_value / bMax)
-        # one trapezoid per axis (component of diffDir), all with the same timing -> one block
-        for ch, n in zip('xyz', diffDir):
-            if abs(n) > 1e-6:
-                diffGrads.append(
-                    pp.make_trapezoid(channel=ch, amplitude=gDiff * n, rise_time=riseDiff, flat_time=flatDiff, system=system)
-                )
-        print(f'diffusion: b = {b_value} s/mm^2, dir = {np.round(diffDir, 3)}, '
-            f'G = {gDiff / system.gamma * 1e3:.1f} mT/m, delta = {(riseDiff + flatDiff) * 1e3:.2f} ms, '
-            f'Delta = {bigDelta * 1e3:.2f} ms')
+    # One entry per b-value (same order as b_values_sorted): diffGrads[iB] is the list of trapezoids
+    # (one per axis, same timing as for b_value_max -> same TE) for b_values_sorted[iB].
+    # b = 0 gets an empty list -> no diffusion block.
+    for b in b_values_sorted:
+        diffGrads_b = []
+        if b > 0:
+            gDiff = gDiffMax * np.sqrt(b / bMax)    # b ~ G^2, same timing for all b
+            for ch, n in zip('xyz', diffDir):
+                if abs(n) > 1e-6:
+                    diffGrads_b.append(
+                        pp.make_trapezoid(channel=ch, amplitude=gDiff * n, rise_time=riseDiff, flat_time=flatDiff, system=system)
+                    )
+            print(f'diffusion: b = {b} s/mm^2, dir = {np.round(diffDir, 3)}, '
+                f'G = {gDiff / system.gamma * 1e3:.1f} mT/m, delta = {(riseDiff + flatDiff) * 1e3:.2f} ms, '
+                f'Delta = {bigDelta * 1e3:.2f} ms')
+        diffGrads.append(diffGrads_b)
+
+
     # ======================================================================================
     # STEP 10: fill delays (TE and TR)                                       (milestone 1)
     # ======================================================================================
@@ -876,75 +890,81 @@ def main(
     #   | diff 2 | delayTE2 | roPre+byPre | ro+byUp+adc | roNeg+byDownUp+adc | ro+byDownUp+adc | ... | ..+byDown+adc | delayTR
     #
     #   milestone 1 (no navigators, no diffusion): leave out navPre ... navRew and diff 1/2
-    for iRep in range(n_reps):
-        for iSlice in sliceOrder:
-            # --- slice position: frequency offset + phase correction ---
-            rfexc.freq_offset = gz_ex.amplitude * slicePos[iSlice]
-            rfexc.phase_offset = phaseExc0 - 2 * np.pi * rfexc.freq_offset * tCenterExc
-            rfref.freq_offset = gz_ref.amplitude * slicePos[iSlice]
-            rfref.phase_offset = phaseRef0 - 2 * np.pi * rfref.freq_offset * tCenterRef
+    for iGrad in range(len(diffGrads)):
+        diff_label = pp.make_label(label='ECO', type='SET', value=iGrad)
+        for iRep in range(n_reps):
+            for iSlice in sliceOrder:
+                # --- slice position: frequency offset + phase correction ---
+                rfexc.freq_offset = gz_ex.amplitude * slicePos[iSlice]
+                rfexc.phase_offset = phaseExc0 - 2 * np.pi * rfexc.freq_offset * tCenterExc
+                rfref.freq_offset = gz_ref.amplitude * slicePos[iSlice]
+                rfref.phase_offset = phaseRef0 - 2 * np.pi * rfref.freq_offset * tCenterRef
 
-            # --- excitation + slice rephaser ---
-            seq.add_block(rfexc, gz_ex)
-            seq.add_block(gzr_ex)
+                # --- excitation + slice rephaser ---
+                seq.add_block(rfexc, gz_ex)
+                seq.add_block(gzr_ex)
 
-            # Labels are stored with a block and tell the recon what an ADC is:
-            #   SLC = spatial slice index, REP = repetition, NAV = navigator line (True) or image line (False).
-            # SET labels keep their value until they are set again, so they are only needed once per slice:
-            # on the 1st ADC block of the slice (1st navigator, or 1st EPI line if there are no navigators).
-            sliceLabels = [pp.make_label(label='SLC', type='SET', value=iSlice),
-                        pp.make_label(label='REP', type='SET', value=iRep)]
+                # Labels are stored with a block and tell the recon what an ADC is:
+                #   SLC = spatial slice index, REP = repetition, NAV = navigator line (True) or image line (False).
+                # SET labels keep their value until they are set again, so they are only needed once per slice:
+                # on the 1st ADC block of the slice (1st navigator, or 1st EPI line if there are no navigators).
+                sliceLabels = [pp.make_label(label='SLC', type='SET', value=iSlice),
+                            pp.make_label(label='REP', type='SET', value=iRep)]
 
-            # --- navigators (ky = 0, label NAV), then rewind kx ---
-            if nNav > 0:
-                seq.add_block(nav_pre)
-                for iNav in range(nNav):
-                    roNav = ro if iNav % 2 == 0 else ro_neg
-                    if iNav == 0:
-                        seq.add_block(roNav, adc, *sliceLabels, pp.make_label(label='NAV', type='SET', value=True))
-                        sliceLabels = []          # already set
+                # --- navigators (ky = 0, label NAV), then rewind kx ---
+                if nNav > 0:
+                    seq.add_block(nav_pre)
+                    for iNav in range(nNav):
+                        roNav = ro if iNav % 2 == 0 else ro_neg
+                        if iNav == 0:
+                            seq.add_block(roNav, adc, *sliceLabels, pp.make_label(label='NAV', type='SET', value=True), diff_label)
+                            sliceLabels = []          # already set
+                        else:
+                            seq.add_block(roNav, adc)
+                    seq.add_block(nav_rew)
+
+                # --- 1st diffusion gradient ---
+                if diffGrads[iGrad]:
+                    seq.add_block(*diffGrads[iGrad])
+                elif dDiff > 0:
+                    seq.add_block(pp.make_delay(dDiff))    # b = 0 in a multi-b scan: keep the same TE timing
+                if delayTE1 > 0:
+                    seq.add_block(pp.make_delay(delayTE1))
+
+                # --- refocusing with crushers ---
+                seq.add_block(cr)
+                seq.add_block(rfref, gz_ref)
+                seq.add_block(cr)
+
+                # --- 2nd diffusion gradient (same sign: the 180° inverts the phase) ---
+                if diffGrads[iGrad]:
+                    seq.add_block(*diffGrads[iGrad])
+                elif dDiff > 0:
+                    seq.add_block(pp.make_delay(dDiff))    # b = 0 in a multi-b scan: keep the same TE timing
+                if delayTE2 > 0:
+                    seq.add_block(pp.make_delay(delayTE2))
+
+                # --- EPI echo train ---
+                # one block per line: RO (alternating polarity) + blip halves + ADC
+                #
+                #       line      0          1            2         ...      nYmeas-1
+                #       RO        ro         roNeg        ro                 ro / roNeg
+                #       blip      byUp       byDownUp     byDownUp           byDown
+                #                 (no blip before the 1st line, no blip after the last one)
+                seq.add_block(*pre_phasers)
+                for iLine in range(n_pe):
+                    roLine = ro if iLine % 2 == 0 else ro_neg
+                    if iLine == 0:
+                        # first line: only half blip at the end, navigator flag off
+                        seq.add_block(roLine, byUp, adc, *sliceLabels, pp.make_label(label='NAV', type='SET', value=False), diff_label)
+                    elif iLine == n_pe - 1:
+                        seq.add_block(roLine, byDown, adc)    # last line: only half blip at the start
                     else:
-                        seq.add_block(roNav, adc)
-                seq.add_block(nav_rew)
+                        seq.add_block(roLine, byDownUp, adc)
 
-            # --- 1st diffusion gradient ---
-            if diffGrads:
-                seq.add_block(*diffGrads)
-            if delayTE1 > 0:
-                seq.add_block(pp.make_delay(delayTE1))
-
-            # --- refocusing with crushers ---
-            seq.add_block(cr)
-            seq.add_block(rfref, gz_ref)
-            seq.add_block(cr)
-
-            # --- 2nd diffusion gradient (same sign: the 180° inverts the phase) ---
-            if diffGrads:
-                seq.add_block(*diffGrads)
-            if delayTE2 > 0:
-                seq.add_block(pp.make_delay(delayTE2))
-
-            # --- EPI echo train ---
-            # one block per line: RO (alternating polarity) + blip halves + ADC
-            #
-            #       line      0          1            2         ...      nYmeas-1
-            #       RO        ro         roNeg        ro                 ro / roNeg
-            #       blip      byUp       byDownUp     byDownUp           byDown
-            #                 (no blip before the 1st line, no blip after the last one)
-            seq.add_block(*pre_phasers)
-            for iLine in range(n_pe):
-                roLine = ro if iLine % 2 == 0 else ro_neg
-                if iLine == 0:
-                    # first line: only half blip at the end, navigator flag off
-                    seq.add_block(roLine, byUp, adc, *sliceLabels, pp.make_label(label='NAV', type='SET', value=False))
-                elif iLine == n_pe - 1:
-                    seq.add_block(roLine, byDown, adc)    # last line: only half blip at the start
-                else:
-                    seq.add_block(roLine, byDownUp, adc)
-
-            # --- fill up to TR / n_slices ---
-            if delayTR > 0:
-                seq.add_block(pp.make_delay(delayTR))
+                # --- fill up to TR / n_slices ---
+                if delayTR > 0:
+                    seq.add_block(pp.make_delay(delayTR))
     # ======================================================================================
     # STEP 12: checks, plots, definitions, export
     # ======================================================================================
@@ -1008,7 +1028,8 @@ def main(
     seq.set_definition(key='ROduration', value=ro_duration)
     seq.set_definition(key='NavigatorLines', value=nNav)                # ky = 0 lines after the excitation, label NAV
     # diffusion
-    seq.set_definition(key='BValue', value=b_value)                     # [s/mm^2]
+    seq.set_definition(key='BValue', value=b_value_max)                     # [s/mm^2]
+    seq.set_definition(key='BValues', value=b_values)                     # [s/mm^2]
     seq.set_definition(key='DiffusionDirection', value=list(diffDir))   # x = RO, y = PE, z = slice
 
     if write_seq:
@@ -1022,12 +1043,13 @@ def main(
 # Milestones: each one adds a feature. Set MILESTONE to the one you are working on.
 # ==========================================================================================
 MILESTONES = {
-    1: dict(b_value=0, n_nav=0, n_slices=1),       # spin-echo EPI (ramp sampling, partial Fourier)
-    2: dict(b_value=500, n_nav=0, n_slices=1),     # + diffusion weighting
-    3: dict(b_value=500, n_nav=3, n_slices=1),     # + navigator echoes
-    4: dict(b_value=500, n_nav=3, n_slices=5),     # + multi-slice
+    1: dict(b_values=[0], n_nav=0, n_slices=1),       # spin-echo EPI (ramp sampling, partial Fourier)
+    2: dict(b_values=[500], n_nav=0, n_slices=1),     # + diffusion weighting
+    3: dict(b_values=[500], n_nav=3, n_slices=1),     # + navigator echoes
+    4: dict(b_values=[500], n_nav=3, n_slices=5),     # + multi-slice
+    5: dict(b_values=[0, 300, 600], n_nav=3, n_slices=5),     # + multi-slice
 }
-MILESTONE = 4
+MILESTONE = 5
 
 # ==========================================================================================
 # CHALLENGES (milestone 4 passes? check_seq.py must still pass afterwards)

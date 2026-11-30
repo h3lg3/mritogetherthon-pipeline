@@ -549,7 +549,7 @@ def main(
         nav_pre = pp.make_trapezoid(channel='x', area=-ro.area / 2, system=system)
         kx_nav_end = -ro.area / 2 + (nNav % 2) * ro.area  
         nav_rew = pp.make_trapezoid(channel='x', area=-kx_nav_end, system=system)
-        nav_dur = pp.calc_duration(nav_pre) + nNav * ro_duration + pp.calc_duration(nav_rew)
+        dNav = pp.calc_duration(nav_pre) + nNav * ro_duration + pp.calc_duration(nav_rew)
 
 
     # ======================================================================================
@@ -1027,7 +1027,7 @@ MILESTONES = {
     3: dict(b_value=500, n_nav=3, n_slices=1),     # + navigator echoes
     4: dict(b_value=500, n_nav=3, n_slices=5),     # + multi-slice
 }
-MILESTONE = 1
+MILESTONE = 4
 
 # ==========================================================================================
 # CHALLENGES (milestone 4 passes? check_seq.py must still pass afterwards)
@@ -1047,7 +1047,7 @@ MILESTONE = 1
 # ==========================================================================================
 # Simulation (MRzero): after the check, simulate the isocenter k-space and reconstruct the image
 # ==========================================================================================
-SIMULATE = True             # True: simulate + reconstruct (a few seconds)
+SIMULATE = False             # True: simulate + reconstruct (a few seconds)
 GRADIENT_DELAY = 0.0         # in SECONDS: e.g. 3e-6 = a 3 us gradient delay -> N/2 ghost (navigators fix it)
 B0_SCALE = 1.0               # off-resonance of the phantom: 0 = none, 1 = realistic, 3 = strong -> EPI distortions
 

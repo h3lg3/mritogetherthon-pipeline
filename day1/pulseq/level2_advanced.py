@@ -1049,8 +1049,10 @@ MILESTONES = {
     4: dict(b_values=[500], n_nav=3, n_slices=5),     # + multi-slice
     5: dict(b_values=[0, 300, 600], n_nav=3, n_slices=5),     # + multi-b value
     6: dict(te = 56e-3, b_values=[0, 0, 50, 100, 150, 200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000], n_nav=3, n_slices=5),
+    7: dict(b_values=[0], n_nav=3, n_slices=1),
+    8: dict(b_values=[500], n_nav=3, n_slices=1),
 }
-MILESTONE = 6
+MILESTONE = 8
 
 # ==========================================================================================
 # CHALLENGES (milestone 4 passes? check_seq.py must still pass afterwards)

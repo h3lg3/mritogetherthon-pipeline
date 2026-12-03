@@ -7829,7 +7829,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [1]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="n">include</span><span class="p">(</span><span class="s">"setup.jl"</span><span class="p">)</span>
@@ -7849,6 +7849,8 @@ a.anchor-link {
 <span class="ansi-cyan-intense-fg ansi-bold">[ </span><span class="ansi-cyan-intense-fg ansi-bold">Info: </span>phantom-utils already exists at /home/mri/team/day2/simulation/phantom-utils
 <span class="ansi-cyan-intense-fg ansi-bold">[ </span><span class="ansi-cyan-intense-fg ansi-bold">Info: </span>ivs.phantom already exists at /home/mri/material/data/phantoms/ivs.phantom
 <span class="ansi-cyan-intense-fg ansi-bold">[ </span><span class="ansi-cyan-intense-fg ansi-bold">Info: </span>outer.phantom already exists at /home/mri/material/data/phantoms/outer.phantom
+<span class="ansi-cyan-intense-fg ansi-bold">[ </span><span class="ansi-cyan-intense-fg ansi-bold">Info: </span>Closing existing KomaUI window on port 9384
+<span class="ansi-cyan-intense-fg ansi-bold">[ </span><span class="ansi-cyan-intense-fg ansi-bold">Info: </span>Port 9384 is free after closing: _KOMA_UI_WINDOWS[9384]
 <span class="ansi-cyan-intense-fg ansi-bold">┌ </span><span class="ansi-cyan-intense-fg ansi-bold">Info: </span>Loaded default UI inputs
 <span class="ansi-cyan-intense-fg ansi-bold">│ </span>  scanner = "w.sys[]"
 <span class="ansi-cyan-intense-fg ansi-bold">│ </span>  sequence = "w.seq[]"
@@ -7883,7 +7885,7 @@ a.anchor-link {
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[1]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>KomaWindow()</pre>
 </div>
@@ -7922,7 +7924,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="n">ivs</span><span class="w">   </span><span class="o">=</span><span class="w"> </span><span class="n">read_phantom</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">DIR</span><span class="p">,</span><span class="w"> </span><span class="s">"ivs.phantom"</span><span class="p">));</span>
@@ -7963,7 +7965,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [3]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="c"># max_Δf = 100 # Hz</span>
@@ -7989,7 +7991,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [4]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [21]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="n">placenta</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ivs</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">outer</span>
@@ -8023,7 +8025,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [5]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [22]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="n">breathing_rate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">12</span><span class="w">    </span><span class="c"># breaths/min</span>
@@ -8041,7 +8043,7 @@ a.anchor-link {
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[22]:</div>
 <div class="jp-RenderedText jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/plain" tabindex="0">
 <pre>Motion{Float64}
   action: Translate{Float64}
@@ -8068,7 +8070,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [23]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="n">DIRECTION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1.0</span><span class="p">)</span><span class="w">          </span><span class="c"># in-plane direction; GaussianKick normalises it</span>
@@ -8128,7 +8130,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="n">full_motion</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">MotionList</span><span class="p">(</span>
@@ -8162,7 +8164,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [25]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="n">sim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">copy</span><span class="p">(</span><span class="n">placenta</span><span class="p">)</span>
@@ -8180,7 +8182,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [26]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="c"># Optional: persist both phantoms to DIR</span>
@@ -8213,7 +8215,7 @@ a.anchor-link {
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [27]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="c"># using KomaMRIFiles.MAT</span>
@@ -8310,23 +8312,22 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="c"># Task 1 + Task 2 - b-value = 0</span>
 <span class="n">seq_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="n">homedir</span><span class="p">(),</span><span class="w"> </span><span class="s">"team"</span><span class="p">,</span><span class="w"> </span><span class="s">"day1"</span><span class="p">,</span><span class="w"> </span><span class="s">"pulseq"</span><span class="p">,</span><span class="w"> </span><span class="s">"tools"</span><span class="p">,</span><span class="w"> </span><span class="s">"export"</span><span class="p">,</span><span class="w"> </span><span class="s">"my_dwepi_M7.seq"</span><span class="p">)</span>
 <span class="n">seq</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">read_seq</span><span class="p">(</span><span class="n">seq_path</span><span class="p">)</span>
 <span class="n">w</span><span class="o">.</span><span class="n">seq</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">seq</span>
+
 <span class="n">phantom_flow_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ivs</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">outer</span>
 <span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">phantom_flow_only</span><span class="p">;</span>
-
 <span class="n">out_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="nd">@__DIR__</span><span class="p">,</span><span class="w"> </span><span class="s">"raw_exports"</span><span class="p">)</span>
 <span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">simulate</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">seq</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">sys</span><span class="p">[])</span>
 <span class="n">save</span><span class="p">(</span><span class="n">ISMRMRDFile</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span><span class="w"> </span><span class="s">"img_onlyFlow_b0.mrd"</span><span class="p">)),</span><span class="w"> </span><span class="n">raw</span><span class="p">)</span>
 
 <span class="n">phantom_sim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sim</span>
 <span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">phantom_sim</span><span class="p">;</span>
-
 <span class="n">out_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="nd">@__DIR__</span><span class="p">,</span><span class="w"> </span><span class="s">"raw_exports"</span><span class="p">)</span>
 <span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">simulate</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">seq</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">sys</span><span class="p">[])</span>
 <span class="n">save</span><span class="p">(</span><span class="n">ISMRMRDFile</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span><span class="w"> </span><span class="s">"img_phantomSim_b0.mrd"</span><span class="p">)),</span><span class="w"> </span><span class="n">raw</span><span class="p">)</span>
@@ -8356,7 +8357,7 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> 14.764967 seconds (877.40 k allocations: 297.089 MiB, 1.15% gc time, 2.14% compilation time)
+<pre> 14.801738 seconds (347.42 k allocations: 260.941 MiB, 1.18% gc time)
 </pre>
 </div>
 </div>
@@ -8367,7 +8368,7 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [29]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="c"># Task 2 - b-value = 500</span>
@@ -8377,14 +8378,12 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 
 <span class="n">phantom_flow_only</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">ivs</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">outer</span>
 <span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">phantom_flow_only</span><span class="p">;</span>
-
 <span class="n">out_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="nd">@__DIR__</span><span class="p">,</span><span class="w"> </span><span class="s">"raw_exports"</span><span class="p">)</span>
 <span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">simulate</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">seq</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">sys</span><span class="p">[])</span>
 <span class="n">save</span><span class="p">(</span><span class="n">ISMRMRDFile</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span><span class="w"> </span><span class="s">"img_onlyFlow_b500.mrd"</span><span class="p">)),</span><span class="w"> </span><span class="n">raw</span><span class="p">)</span>
 
 <span class="n">phantom_sim</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">sim</span>
 <span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">phantom_sim</span><span class="p">;</span>
-
 <span class="n">out_dir</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">joinpath</span><span class="p">(</span><span class="nd">@__DIR__</span><span class="p">,</span><span class="w"> </span><span class="s">"raw_exports"</span><span class="p">)</span>
 <span class="n">raw</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">simulate</span><span class="p">(</span><span class="n">w</span><span class="o">.</span><span class="n">obj</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">seq</span><span class="p">[],</span><span class="w"> </span><span class="n">w</span><span class="o">.</span><span class="n">sys</span><span class="p">[])</span>
 <span class="n">save</span><span class="p">(</span><span class="n">ISMRMRDFile</span><span class="p">(</span><span class="n">joinpath</span><span class="p">(</span><span class="n">out_dir</span><span class="p">,</span><span class="w"> </span><span class="s">"img_phantomSim_b500.mrd"</span><span class="p">)),</span><span class="w"> </span><span class="n">raw</span><span class="p">)</span>
@@ -8404,7 +8403,7 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 <span class="ansi-yellow-intense-fg ansi-bold">│ </span> - To prevent this behaviour, do `ProgressMeter.ijulia_behavior(:append)`. 
 <span class="ansi-yellow-intense-fg ansi-bold">│ </span> - To disable this warning message, do `ProgressMeter.ijulia_behavior(:clear)`.
 <span class="ansi-yellow-intense-fg ansi-bold">└ </span><span class="ansi-black-intense-fg">@ ProgressMeter /opt/julia/depot/packages/ProgressMeter/OPrdc/src/ProgressMeter.jl:651</span>
-<span class="ansi-green-fg">Running simulation... 100%|█████████████████████████████| Time: 0:00:14</span>
+<span class="ansi-green-fg">Running simulation... 100%|█████████████████████████████| Time: 0:00:15</span>
 <span class="ansi-blue-fg">   simulated_blocks: 23</span>
 <span class="ansi-blue-fg">          rf_blocks: 2</span>
 <span class="ansi-blue-fg">        acq_samples: 7140</span>
@@ -8414,18 +8413,18 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre> 14.795573 seconds (347.47 k allocations: 261.227 MiB, 1.20% gc time)
+<pre> 15.748287 seconds (348.44 k allocations: 261.254 MiB, 1.25% gc time)
 </pre>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=73633d56">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=73633d56">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [32]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="c"># Task 3 — Measure signal attenuation across the IVS mask.</span>
@@ -8467,7 +8466,7 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 <span class="w">    </span><span class="nd">@printf</span><span class="p">(</span><span class="s">"IVS mask (</span><span class="si">%d</span><span class="s"> pixels): S(0) = </span><span class="si">%.4g</span><span class="s">, S(500) = </span><span class="si">%.4g</span><span class="s">, E(500) = </span><span class="si">%.3f</span><span class="s">, loss = </span><span class="si">%.1f%%</span><span class="se">\n</span><span class="s">"</span><span class="p">,</span>
 <span class="w">            </span><span class="n">pixels</span><span class="p">,</span><span class="w"> </span><span class="n">s0</span><span class="p">,</span><span class="w"> </span><span class="n">s500</span><span class="p">,</span><span class="w"> </span><span class="n">e500</span><span class="p">,</span><span class="w"> </span><span class="n">loss_pct</span><span class="p">)</span>
 
-<span class="w">    </span><span class="n">display</span><span class="p">(</span><span class="n">plot_image</span><span class="p">(</span><span class="kt">Int</span><span class="o">.</span><span class="p">(</span><span class="n">ivs_mask</span><span class="p">);</span><span class="w"> </span><span class="n">zmin</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">zmax</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="n">title</span><span class="o">=</span><span class="s">"IVS mask selected at b=0"</span><span class="p">))</span>
+<span class="w">    </span><span class="c"># display(plot_image(Int.(ivs_mask); zmin=0, zmax=1, title="IVS mask selected at b=0"))</span>
 <span class="w">    </span><span class="n">display</span><span class="p">(</span><span class="n">Plot</span><span class="p">(</span>
 <span class="w">        </span><span class="n">scatter</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="mi">500</span><span class="p">],</span><span class="w"> </span><span class="n">y</span><span class="o">=</span><span class="p">[</span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="n">e500</span><span class="p">],</span><span class="w"> </span><span class="n">mode</span><span class="o">=</span><span class="s">"lines+markers"</span><span class="p">,</span><span class="w"> </span><span class="n">name</span><span class="o">=</span><span class="s">"IVS"</span><span class="p">),</span>
 <span class="w">        </span><span class="n">Layout</span><span class="p">(</span>
@@ -8486,12 +8485,74 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=799d7478">
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre><span class="ansi-yellow-intense-fg ansi-bold">┌ </span><span class="ansi-yellow-intense-fg ansi-bold">Warning: </span>ProgressMeter by default refresh meters with additional information in IJulia via `IJulia.clear_output`, which clears all outputs in the cell. 
+<span class="ansi-yellow-intense-fg ansi-bold">│ </span> - To prevent this behaviour, do `ProgressMeter.ijulia_behavior(:append)`. 
+<span class="ansi-yellow-intense-fg ansi-bold">│ </span> - To disable this warning message, do `ProgressMeter.ijulia_behavior(:clear)`.
+<span class="ansi-yellow-intense-fg ansi-bold">└ </span><span class="ansi-black-intense-fg">@ ProgressMeter /opt/julia/depot/packages/ProgressMeter/OPrdc/src/ProgressMeter.jl:651</span>
+<span class="ansi-green-fg">Running simulation... 100%|█████████████████████████████| Time: 0:00:15</span>
+<span class="ansi-blue-fg">   simulated_blocks: 26</span>
+<span class="ansi-blue-fg">          rf_blocks: 2</span>
+<span class="ansi-blue-fg">        acq_samples: 7140</span>
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre> 15.130124 seconds (636.13 k allocations: 132.089 MiB, 1.23% gc time)
+IVS mask (1877 pixels): S(0) = 19.18, S(500) = 15.72, E(500) = 0.819, loss = 18.1%
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<html>
+<head><meta charset="utf-8"/></head>
+<body>
+<div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.5/MathJax.js?config=TeX-AMS-MML_SVG"></script>
+<script type="text/javascript">
+window.PlotlyConfig = {MathJaxConfig: 'local'};
+</script>
+<script src="https://cdn.plot.ly/plotly-2.33.0.min.js"></script>
+<div class="plotly-graph-div" id="8a3eeecf-6936-49a8-a6b3-74886e73b0fe" style="height:100%; width:100%;">
+</div>
+<script type="text/javascript">
+        
+        window.PLOTLYENV = window.PLOTLYENV || {}
+        
+        if (document.getElementById('8a3eeecf-6936-49a8-a6b3-74886e73b0fe')) {
+    Plotly.newPlot(
+        '8a3eeecf-6936-49a8-a6b3-74886e73b0fe',
+        [{"type":"scatter","x":[0,500],"y":[1.0,0.819496214389801],"mode":"lines+markers","name":"IVS"}],
+        {"margin":{"l":50,"r":50,"t":60,"b":50},"template":{"data":{"barpolar":[{"marker":{"line":{"color":"#E5ECF6","width":0.5}},"type":"barpolar"}],"scatterpolar":[{"type":"scatterpolar","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"white","linecolor":"white","minorgridcolor":"white","startlinecolor":"#2a3f5f"},"type":"carpet"}],"parcoords":[{"type":"parcoords","line":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatter":[{"type":"scatter","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram2dcontour":[{"type":"histogram2dcontour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contour":[{"type":"contour","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"scattercarpet":[{"type":"scattercarpet","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"mesh3d":[{"type":"mesh3d","colorbar":{"outlinewidth":0,"ticks":""}}],"surface":[{"type":"surface","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"scattermapbox":[{"type":"scattermapbox","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scattergeo":[{"type":"scattergeo","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram":[{"type":"histogram","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"choropleth":[{"type":"choropleth","colorbar":{"outlinewidth":0,"ticks":""}}],"pie":[{"automargin":true,"type":"pie"}],"heatmapgl":[{"type":"heatmapgl","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"heatmap":[{"type":"heatmap","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"contourcarpet":[{"type":"contourcarpet","colorbar":{"outlinewidth":0,"ticks":""}}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"#E5ECF6","width":0.5}},"type":"bar"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}],"scatter3d":[{"type":"scatter3d","line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"histogram2d":[{"type":"histogram2d","colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]}],"scattergl":[{"type":"scattergl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterternary":[{"type":"scatterternary","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}],"scatterpolargl":[{"type":"scatterpolargl","marker":{"colorbar":{"outlinewidth":0,"ticks":""}}}]},"layout":{"autotypenumbers":"strict","colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"hovermode":"closest","hoverlabel":{"align":"left"},"paper_bgcolor":"white","plot_bgcolor":"#E5ECF6","polar":{"bgcolor":"#E5ECF6","angularaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"radialaxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"ternary":{"bgcolor":"#E5ECF6","aaxis":{"gridcolor":"white","linecolor":"white","ticks":""},"baxis":{"gridcolor":"white","linecolor":"white","ticks":""},"caxis":{"gridcolor":"white","linecolor":"white","ticks":""}},"coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]]},"xaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"yaxis":{"gridcolor":"white","linecolor":"white","ticks":"","title":{"standoff":15},"zerolinecolor":"white","automargin":true,"zerolinewidth":2},"scene":{"xaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"yaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2},"zaxis":{"backgroundcolor":"#E5ECF6","gridcolor":"white","linecolor":"white","showbackground":true,"ticks":"","zerolinecolor":"white","gridwidth":2}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"geo":{"bgcolor":"white","landcolor":"#E5ECF6","subunitcolor":"white","showland":true,"showlakes":true,"lakecolor":"white"},"title":{"x":0.05},"mapbox":{"style":"light"}}},"title":"IVS signal attenuation","xaxis":{"title":"b-value [s/mm²]"},"yaxis":{"title":"E(b) = S(b) / S(0)"}},
+        {"scrollZoom":true,"editable":false,"staticPlot":false,"responsive":true},
+    )
+}
+
+        
+    </script>
+</div>
+</body>
+</html>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=799d7478">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [ ]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [31]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-julia"><pre><span></span><span class="c"># Task 4 — Simulate a readout delay and export with the ideal trajectory.</span>
@@ -8528,6 +8589,34 @@ folder or under <code>team/day2/simulation/</code> so the reconstruction stage c
 <span class="n">save</span><span class="p">(</span><span class="n">ISMRMRDFile</span><span class="p">(</span><span class="n">raw_path</span><span class="p">),</span><span class="w"> </span><span class="n">raw_hwdelay</span><span class="p">)</span>
 <span class="n">println</span><span class="p">(</span><span class="s">"Saved </span><span class="si">$raw_path</span><span class="s">"</span><span class="p">)</span>
 </pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="application/vnd.jupyter.stderr" tabindex="0">
+<pre><span class="ansi-yellow-intense-fg ansi-bold">┌ </span><span class="ansi-yellow-intense-fg ansi-bold">Warning: </span>ProgressMeter by default refresh meters with additional information in IJulia via `IJulia.clear_output`, which clears all outputs in the cell. 
+<span class="ansi-yellow-intense-fg ansi-bold">│ </span> - To prevent this behaviour, do `ProgressMeter.ijulia_behavior(:append)`. 
+<span class="ansi-yellow-intense-fg ansi-bold">│ </span> - To disable this warning message, do `ProgressMeter.ijulia_behavior(:clear)`.
+<span class="ansi-yellow-intense-fg ansi-bold">└ </span><span class="ansi-black-intense-fg">@ ProgressMeter /opt/julia/depot/packages/ProgressMeter/OPrdc/src/ProgressMeter.jl:651</span>
+<span class="ansi-green-fg">Running simulation... 100%|█████████████████████████████| Time: 0:00:14</span>
+<span class="ansi-blue-fg">   simulated_blocks: 26</span>
+<span class="ansi-blue-fg">          rf_blocks: 2</span>
+<span class="ansi-blue-fg">        acq_samples: 7140</span>
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre> 14.946393 seconds (635.51 k allocations: 132.003 MiB, 0.71% gc time)
+Saved /home/mri/team/day2/simulation/raw_exports/img_onlyFlow_b0_hwdelay_3us.mrd
+</pre>
 </div>
 </div>
 </div>

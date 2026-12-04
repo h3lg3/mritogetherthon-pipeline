@@ -232,7 +232,8 @@ def main(
     gz1 = pp.scale_grad(gz1, gzScale)
     gz2 = pp.scale_grad(gz2, gzScale)
 
-    compare_ref_profiles((rfexc, gz_ex, gzr_ex), [(rf1, gz1, 'sinc 180°'), (rf2, gz2, 'SLR 180°')], system=system, slice_thickness=slice_thickness)
+    if plot:
+        compare_ref_profiles((rfexc, gz_ex, gzr_ex), [(rf1, gz1, 'sinc 180°'), (rf2, gz2, 'SLR 180°')], system=system, slice_thickness=slice_thickness)
 
     # Winner
     rfref, gz_ref = rf2, gz2
